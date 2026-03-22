@@ -1,0 +1,96 @@
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+
+using Game.Simulation;
+using Services;
+using Server.Shared.Info;
+using Mentions;
+using Mentions.UI;
+using BMG.UI;
+
+using UnityEngine;
+using HarmonyLib;
+using SML;
+
+
+namespace EasyRawMentions
+{
+
+    [SML.Mod.SalemMod]
+    public class EasyRawMentions {
+        public static List<char> mentionChars = new List<char> { '#', '&', '%', '@'};
+
+        public void Start() {
+            try {
+                Harmony.CreateAndPatchAll(typeof(EasyRawMentions));
+            }
+            catch (Exception e) {
+                Console.WriteLine(e.Message);
+            }
+            Console.WriteLine("common foxfox W");
+        }
+    }
+
+    [HarmonyPatch(typeof(MentionPanel), "HandleClick")]
+    class HandleClick_Patch
+    {
+        public static bool Prefix(MentionInfo mentionInfo, ref MentionPanel __instance)
+        {
+            if (!(
+                Input.GetKey(KeyCode.LeftControl) ||
+                Input.GetKey(KeyCode.RightControl)
+            )) return true;
+
+            bool usePlayerFactionFlag = (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift));
+            
+            bool roleSetCaretAndCommaSetting = ModSettings.GetBool("Roles: Add comma & set cursor");
+            bool roleSetCaretAndCommaFlag = (roleSetCaretAndCommaSetting && mentionInfo.mentionInfoType == MentionInfo.MentionInfoType.ROLE);
+
+            BMG_InputField inputField = __instance.inputField;
+            int oldCaretPos = inputField.caretPosition;
+            string rawMentionText = mentionInfo.encodedText;
+
+            Debug.Log("Carret Position: " + oldCaretPos);
+
+            int charCounter = 0;
+
+            for (int i = oldCaretPos; i > 0; i--)
+            {
+                char foundChar = inputField.text[i - 1];
+                charCounter++;
+                if (EasyRawMentions.mentionChars.Contains(foundChar)) break;
+            }
+
+            Debug.Log("charcounter: " + charCounter);
+
+            if (usePlayerFactionFlag)
+            {
+                GameSimulation gameSimulation = Traverse.Create(Service.Game.Sim).Field("_gameSimulation").GetValue() as GameSimulation;
+                PlayerIdentityData myIdentity = gameSimulation.myIdentity;
+                int myFactionId = (int)myIdentity.faction;
+                Debug.Log("MY FACTION: " + myIdentity.faction);
+                rawMentionText = rawMentionText.Insert(rawMentionText.Length - 2, "," + myFactionId);
+            }
+
+            if (roleSetCaretAndCommaFlag && !usePlayerFactionFlag)
+            {
+                rawMentionText = rawMentionText.Insert(rawMentionText.Length - 2, ",");
+            }
+
+			inputField.text = inputField.text.Remove(oldCaretPos - charCounter, charCounter);
+			inputField.text = inputField.text.Insert(oldCaretPos - charCounter, rawMentionText);
+			inputField.caretPosition += mentionInfo.encodedText.Length;
+
+            if (roleSetCaretAndCommaFlag && !usePlayerFactionFlag)
+            {
+                inputField.caretPosition = oldCaretPos + rawMentionText.Length - charCounter - 2;
+            } else
+            {
+                inputField.caretPosition = oldCaretPos + rawMentionText.Length - charCounter;
+            }
+
+            return false;
+        }
+    }
+}
