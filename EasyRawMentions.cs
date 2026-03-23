@@ -49,13 +49,15 @@ namespace EasyRawMentions
 
             BMG_InputField inputField = __instance.inputField;
             int oldCaretPos = inputField.caretPosition;
+            int stringPosition = (int)Traverse.Create(inputField).Field("m_StringPosition").GetValue();
             string rawMentionText = mentionInfo.encodedText;
 
             Debug.Log("Carret Position: " + oldCaretPos);
+            Debug.Log("String Position: " + stringPosition);
 
             int charCounter = 0;
 
-            for (int i = oldCaretPos; i > 0; i--)
+            for (int i = stringPosition; i > 0; i--)
             {
                 char foundChar = inputField.text[i - 1];
                 charCounter++;
@@ -67,10 +69,13 @@ namespace EasyRawMentions
             if (usePlayerFactionFlag)
             {
                 GameSimulation gameSimulation = Traverse.Create(Service.Game.Sim).Field("_gameSimulation").GetValue() as GameSimulation;
-                PlayerIdentityData myIdentity = gameSimulation.myIdentity;
-                int myFactionId = (int)myIdentity.faction;
-                Debug.Log("MY FACTION: " + myIdentity.faction);
-                rawMentionText = rawMentionText.Insert(rawMentionText.Length - 2, "," + myFactionId);
+                if (gameSimulation != null)
+                {
+                    PlayerIdentityData myIdentity = gameSimulation.myIdentity;
+                    int myFactionId = (int)myIdentity.faction;
+                    Debug.Log("MY FACTION: " + myIdentity.faction);
+                    rawMentionText = rawMentionText.Insert(rawMentionText.Length - 2, "," + myFactionId);
+                }
             }
 
             if (roleSetCaretAndCommaFlag && !usePlayerFactionFlag)
@@ -78,8 +83,8 @@ namespace EasyRawMentions
                 rawMentionText = rawMentionText.Insert(rawMentionText.Length - 2, ",");
             }
 
-			inputField.text = inputField.text.Remove(oldCaretPos - charCounter, charCounter);
-			inputField.text = inputField.text.Insert(oldCaretPos - charCounter, rawMentionText);
+			inputField.text = inputField.text.Remove(stringPosition - charCounter, charCounter);
+			inputField.text = inputField.text.Insert(stringPosition - charCounter, rawMentionText);
 			inputField.caretPosition += mentionInfo.encodedText.Length;
 
             if (roleSetCaretAndCommaFlag && !usePlayerFactionFlag)
