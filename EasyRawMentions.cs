@@ -42,7 +42,7 @@ namespace EasyRawMentions
                 Input.GetKey(KeyCode.RightControl)
             )) return true;
 
-            bool usePlayerFactionFlag = (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift));
+            bool usePlayerFactionFlag = (mentionInfo.mentionInfoType == MentionInfo.MentionInfoType.ROLE && (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift)));
             
             bool roleSetCaretAndCommaSetting = ModSettings.GetBool("Roles: Add comma & set cursor");
             bool roleSetCaretAndCommaFlag = (roleSetCaretAndCommaSetting && mentionInfo.mentionInfoType == MentionInfo.MentionInfoType.ROLE);
@@ -74,7 +74,10 @@ namespace EasyRawMentions
                     PlayerIdentityData myIdentity = gameSimulation.myIdentity;
                     int myFactionId = (int)myIdentity.faction;
                     Debug.Log("MY FACTION: " + myIdentity.faction);
-                    rawMentionText = rawMentionText.Insert(rawMentionText.Length - 2, "," + myFactionId);
+                    if (myFactionId > 0)
+                    {
+                        rawMentionText = rawMentionText.Insert(rawMentionText.Length - 2, "," + myFactionId);
+                    }
                 }
             }
 
