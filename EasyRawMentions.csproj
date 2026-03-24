@@ -31,7 +31,7 @@
     </Reference>
 
     <Reference Include="SalemModLoader">
-      <HintPath>lib/BepInEx/plugins/SalemModLoader.dll</HintPath>
+      <HintPath>lib/BepInEx/plugins/Other/SalemModLoader.dll</HintPath>
     </Reference>
 
     <Reference Include="UnityEngine.UI">
