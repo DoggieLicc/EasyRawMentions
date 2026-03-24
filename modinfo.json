@@ -4,14 +4,20 @@
   "Authors": [
     "DoggieLicc"
   ],
-  "Description": "Easily get the \"raw\" version of a mention (Such as [[#1]] for #Admirer) by holding CTRL when selecting mention from the list.\n\nHold SHIFT + CTRL on a role in the panel for it to use your own faction.",
-  "Version": "0.0.1",
+  "Description": "Easily get the \"raw\" version of a mention (Such as [[#1]] for #Admirer) by holding CTRL when selecting mention from the list.\n\nHold SHIFT + CTRL on a role mention, and it will automatically use your own faction as its override.",
+  "Version": "1.0.0",
   "RequiredMods": [],
   "Settings": {
     "CheckboxSettings": [
       {
         "Name": "Roles: Add comma & set cursor",
         "Description": "Automatically adds comma and sets cursor to raw role mention ( [[#1]] -> [[#1,]] )\n\nUseful for quickly adding faction overrides.",
+        "DefaultValue": false,
+        "AvailableInGame": true
+      },
+      {
+        "Name": "Roles: Open FancyUI Faction Override",
+        "Description": "Instead of pasting the raw mention of a role, automatically add \"$\" to the end to open the FancyUI Faction Override menu.\n\nNeeds FancyUI to be installed!",
         "DefaultValue": false,
         "AvailableInGame": true
       }

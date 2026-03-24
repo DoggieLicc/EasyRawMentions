@@ -16,7 +16,6 @@ using SML;
 
 namespace EasyRawMentions
 {
-
     [SML.Mod.SalemMod]
     public class EasyRawMentions {
         public static List<char> mentionChars = new List<char> { '#', '&', '%', '@'};
@@ -42,12 +41,19 @@ namespace EasyRawMentions
                 Input.GetKey(KeyCode.RightControl)
             )) return true;
 
-            bool usePlayerFactionFlag = (mentionInfo.mentionInfoType == MentionInfo.MentionInfoType.ROLE && (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift)));
+            bool isRoleMention = (mentionInfo.mentionInfoType == MentionInfo.MentionInfoType.ROLE);
+
+            bool usePlayerFactionFlag = (isRoleMention && (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift)));
             
+            bool addFancyUISymbolSetting = ModSettings.GetBool("Roles: Open FancyUI Faction Override");
+            bool addFancyUISymbolFlag = (isRoleMention && addFancyUISymbolSetting && !usePlayerFactionFlag);
+
             bool roleSetCaretAndCommaSetting = ModSettings.GetBool("Roles: Add comma & set cursor");
-            bool roleSetCaretAndCommaFlag = (roleSetCaretAndCommaSetting && mentionInfo.mentionInfoType == MentionInfo.MentionInfoType.ROLE);
+            bool roleSetCaretAndCommaFlag = (roleSetCaretAndCommaSetting && isRoleMention && !addFancyUISymbolFlag && !usePlayerFactionFlag);
 
             BMG_InputField inputField = __instance.inputField;
+            MentionsProvider mentionsProvider = __instance.mentionsProvider;
+
             int oldCaretPos = inputField.caretPosition;
             int stringPosition = (int)Traverse.Create(inputField).Field("m_StringPosition").GetValue();
             string rawMentionText = mentionInfo.encodedText;
@@ -78,10 +84,16 @@ namespace EasyRawMentions
                     {
                         rawMentionText = rawMentionText.Insert(rawMentionText.Length - 2, "," + myFactionId);
                     }
+                    rawMentionText = mentionsProvider.DecodeText(rawMentionText) + " ";
                 }
             }
 
-            if (roleSetCaretAndCommaFlag && !usePlayerFactionFlag)
+            if (addFancyUISymbolFlag)
+            {
+                rawMentionText = mentionsProvider.DecodeText(rawMentionText) + "$";
+            }
+
+            if (roleSetCaretAndCommaFlag)
             {
                 rawMentionText = rawMentionText.Insert(rawMentionText.Length - 2, ",");
             }
@@ -90,7 +102,7 @@ namespace EasyRawMentions
 			inputField.text = inputField.text.Insert(stringPosition - charCounter, rawMentionText);
 			inputField.caretPosition += mentionInfo.encodedText.Length;
 
-            if (roleSetCaretAndCommaFlag && !usePlayerFactionFlag)
+            if (roleSetCaretAndCommaFlag)
             {
                 inputField.caretPosition = oldCaretPos + rawMentionText.Length - charCounter - 2;
             } else
